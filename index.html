@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti ❤️</title>
+    <style>
+        /* Estilos generales */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; /* Evita que la pantalla se desplace */
+            background: linear-gradient(135deg, #ff5bc1 0%, #a438ff 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Contenedores de las 3 fases */
+        #fase1, #fase2, #fase3 { 
+            display: none; width: 100%; height: 100%; 
+            flex-direction: column; justify-content: center; 
+            align-items: center; position: absolute; top: 0; left: 0; 
+        }
+        #fase1 { display: flex; } /* La primera pantalla es la que se ve al inicio */
+
+        h1 { font-size: 3rem; margin-bottom: 2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); z-index: 10; padding: 0 20px;}
+
+        /* Botones */
+        .botones { display: flex; gap: 20px; position: relative; z-index: 10; }
+        button {
+            padding: 15px 40px; font-size: 1.5rem; border: none; border-radius: 25px;
+            cursor: pointer; font-weight: bold; transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        button:hover { transform: scale(1.05); }
+
+        #btn-si { background-color: #ff4757; color: white; }
+        #btn-no { background-color: #ffffff; color: #ff4757; position: relative; transition: left 0.2s, top 0.2s;} 
+        #btn-regalo { background-color: #ffffff; color: #ff4757; margin-top: 20px; z-index: 10; }
+
+        /* Fase 3 - Universo */
+        #fase3 { background: radial-gradient(circle, #2b001a 0%, #000000 100%); }
+        .agujero-negro {
+            width: 150px; height: 150px; background: radial-gradient(circle, #000000 40%, #ff5bc1 100%);
+            border-radius: 50%; box-shadow: 0 0 50px #ff5bc1; z-index: 5;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+        
+        .palabra { 
+            position: absolute; font-size: 1.2rem; text-shadow: 0 0 8px rgba(255,255,255,0.8); 
+            white-space: nowrap; animation: flotar 4s infinite alternate ease-in-out; z-index: 2;
+        }
+        @keyframes flotar { from { transform: translateY(0px) scale(1); } to { transform: translateY(-15px) scale(1.05); } }
+
+        /* Corazones cayendo */
+        .corazon { position: absolute; font-size: 30px; color: #ff4757; animation: caer linear forwards; top: -50px; z-index: 1; }
+        @keyframes caer { to { top: 100vh; opacity: 0; } }
+
+        audio { position: absolute; bottom: 30px; width: 80%; max-width: 400px; border-radius: 30px; z-index: 20; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div id="fase1">
+        <h1>¿Quieres ser mi novi@? 💖</h1>
+        <div class="botones">
+            <button id="btn-si">Sí ✨</button>
+            <button id="btn-no">No 💔</button>
+        </div>
+    </div>
+
+    <div id="fase2">
+        <h1>¡Sabía que dirías que sí! 🥰</h1>
+        <button id="btn-regalo">🎁 Abre el regalo</button>
+    </div>
+
+    <div id="fase3">
+        <div class="agujero-negro"></div>
+        <div id="universo-palabras"></div>
+        <audio id="musica" controls loop>
+            <source src="amor.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        const fase1 = document.getElementById('fase1');
+        const fase2 = document.getElementById('fase2');
+        const fase3 = document.getElementById('fase3');
+        const btnSi = document.getElementById('btn-si');
+        const btnNo = document.getElementById('btn-no');
+        const btnRegalo = document.getElementById('btn-regalo');
+        const audio = document.getElementById('musica');
+        let intervaloCorazones;
+
+        // TRUCO DEL BOTÓN "NO"
+        // Cada vez que el mouse (o el dedo) se acerca, cambia de posición
+        btnNo.addEventListener('mouseover', moverBotonNo);
+        btnNo.addEventListener('touchstart', moverBotonNo);
+
+        function moverBotonNo(e) {
+            e.preventDefault(); // Evita que se haga clic por error en móviles
+            btnNo.style.position = 'absolute';
+            
+            // Calculamos un área segura para que no se salga de la pantalla
+            const maxX = window.innerWidth - btnNo.offsetWidth - 20;
+            const maxY = window.innerHeight - btnNo.offsetHeight - 20;
+            
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+            
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+        }
+
+        // SI PRESIONA "SÍ"
+        btnSi.addEventListener('click', () => {
+            fase1.style.display = 'none';
+            fase2.style.display = 'flex';
+            crearCorazones();
+        });
+
+        // ABRIR EL REGALO (El Universo)
+        btnRegalo.addEventListener('click', () => {
+            clearInterval(intervaloCorazones); // Detiene los corazones de la fase anterior
+            fase2.style.display = 'none';
+            fase3.style.display = 'flex';
+            generarUniverso();
+            audio.play(); // Reproduce la canción
+        });
+
+        // FUNCIÓN PARA LA LLUVIA DE CORAZONES
+        function crearCorazones() {
+            intervaloCorazones = setInterval(() => {
+                const corazon = document.createElement('div');
+                corazon.classList.add('corazon');
+                corazon.innerHTML = Math.random() > 0.5 ? '💖' : '✨'; // Corazones y destellos
+                corazon.style.left = Math.random() * 100 + 'vw';
+                corazon.style.animationDuration = Math.random() * 3 + 2 + 's'; // Velocidad aleatoria
+                corazon.style.fontSize = Math.random() * 20 + 20 + 'px'; // Tamaño aleatorio
+                fase2.appendChild(corazon);
+                
+                // Limpiar los corazones que ya cayeron para no saturar la memoria
+                setTimeout(() => { corazon.remove(); }, 5000);
+            }, 150);
+        }
+
+        // FUNCIÓN PARA CREAR LAS PALABRAS FLOTANTES
+        function generarUniverso() {
+            const palabras = [
+                "Mi mundo", "Eres todo", "Mi vida", "Estrella", "Brillas",
+                "Te amo", "Universo", "Mi sol", "Siempre tú", "Contigo",
+                "Libertad", "Mi razón", "Amor eterno", "Mi sueño", "Alegría", "Mi cielo"
+            ];
+            const contenedor = document.getElementById('universo-palabras');
+
+            // Generamos 80 frases aleatorias en la pantalla
+            for(let i=0; i<80; i++) {
+                const span = document.createElement('span');
+                span.classList.add('palabra');
+                
+                const palabraRandom = palabras[Math.floor(Math.random() * palabras.length)];
+                const emojis = ["✨", "💖", "🌟", "🪐", "💕", "💫"];
+                const emojiRandom = emojis[Math.floor(Math.random() * emojis.length)];
+
+                span.innerText = emojiRandom + " " + palabraRandom;
+
+                span.style.left = (Math.random() * 95) + 'vw';
+                span.style.top = (Math.random() * 95) + 'vh';
+
+                const tonos = [`#ffeb3b`, `#ff7eb3`, `#ffffff`, `#a438ff`];
+                span.style.color = tonos[Math.floor(Math.random() * tonos.length)];
+                
+                span.style.fontSize = (Math.random() * 1.5 + 0.5) + 'rem';
+    
+                span.style.animationDelay = (Math.random() * 5) + 's';
+
+                contenedor.appendChild(span);
+            }
+        }
+    </script>
+</body>
+</html>
